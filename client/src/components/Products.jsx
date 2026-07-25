@@ -66,7 +66,10 @@ export default function Products({ handleOpenModal }) {
   const trackRef = useRef(null);
   const cardRefs = useRef([]);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isVisible, setIsVisible] = useState(false);
   const rafRef = useRef(null);
+  const hoveredRef = useRef(null);
+  const currentHoverScale = useRef(new Array(PRODUCTS.length).fill(0));
 
   useEffect(() => {
     const el = trackRef.current;
@@ -86,13 +89,23 @@ export default function Products({ handleOpenModal }) {
     );
 
     cardRefs.current.forEach((c) => c && observer.observe(c));
-    return () => observer.disconnect();
+
+    // Also observe the whole track to pause the rAF loop when offscreen
+    const visObserver = new IntersectionObserver(([entry]) => {
+      setIsVisible(entry.isIntersecting);
+    });
+    visObserver.observe(el);
+
+    return () => {
+      observer.disconnect();
+      visObserver.disconnect();
+    };
   }, []);
 
   // rAF loop for smooth per-card transforms (parallax + tilt + lift)
   useEffect(() => {
     const track = trackRef.current;
-    if (!track) return;
+    if (!track || !isVisible) return;
 
     function update() {
       const trackRect = track.getBoundingClientRect();
@@ -105,15 +118,20 @@ export default function Products({ handleOpenModal }) {
         const norm = (cardCenter - center) / trackRect.width; // -0.5..0.5
         const focus = Math.max(0, 1 - Math.abs(norm) * 2);
 
-        const scale = 0.92 + focus * 0.16; // 0.92..1.08
-        const translateY = -10 * focus;
+        // Smoothly interpolate hover state
+        const targetHover = hoveredRef.current === idx ? 1 : 0;
+        currentHoverScale.current[idx] += (targetHover - currentHoverScale.current[idx]) * 0.12;
+        const h = currentHoverScale.current[idx]; // 0 to 1 smooth value
+
+        const scale = 0.92 + focus * 0.16 + (h * 0.04); // lift up to 0.04 on hover
+        const translateY = -10 * focus - (h * 15); // lift up 15px
         const rotateY = -norm * 18 * focus;
 
         card.style.transform = `translateY(${translateY}px) scale(${scale}) rotateY(${rotateY}deg)`;
-        card.style.zIndex = `${Math.round(1000 * focus)}`;
+        card.style.zIndex = `${Math.round(1000 * focus) + (h > 0.1 ? 2000 : 0)}`;
 
         const bg = card.querySelector('.products-slide-bg');
-        if (bg) bg.style.transform = `translateX(${norm * 20}px) scale(${1 + focus * 0.02})`;
+        if (bg) bg.style.transform = `translateX(${norm * 20}px) scale(${1 + focus * 0.02 + (h * 0.1)})`;
       });
 
       rafRef.current = requestAnimationFrame(update);
@@ -121,7 +139,7 @@ export default function Products({ handleOpenModal }) {
 
     rafRef.current = requestAnimationFrame(update);
     return () => cancelAnimationFrame(rafRef.current);
-  }, []);
+  }, [isVisible]);
 
   const scrollBy = (dir = 1) => {
     const el = trackRef.current;
@@ -136,9 +154,15 @@ export default function Products({ handleOpenModal }) {
     else if (e.key === 'ArrowLeft') { scrollBy(-1); e.preventDefault(); }
   };
 
-  const handleCardClick = (idx) => {
+  const handleCardClick = (idx, productTitle) => {
     const c = cardRefs.current[idx];
-    if (c && trackRef.current) c.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    if (c && trackRef.current) {
+      c.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+    // Always open the modal on click
+    if (handleOpenModal) {
+      handleOpenModal(productTitle || 'General Inquiry');
+    }
   };
 
   return (
@@ -160,6 +184,10 @@ export default function Products({ handleOpenModal }) {
                 className={`products-hero-card ${activeIndex === idx ? 'is-active' : ''}`}
                 tabIndex={0}
                 aria-label={p.title}
+                onClick={() => handleCardClick(idx, p.title)}
+                onMouseEnter={() => (hoveredRef.current = idx)}
+                onMouseLeave={() => (hoveredRef.current = null)}
+                style={{ cursor: 'pointer' }}
               >
                 <div className="products-slide-bg" style={{ backgroundImage: `url(${p.image})` }} role="img" aria-label={p.title} />
                 <div className="products-hero-text">
@@ -178,7 +206,10 @@ export default function Products({ handleOpenModal }) {
                 className={`products-slide-card ${activeIndex === idx ? 'is-active' : ''}`}
                 tabIndex={0}
                 aria-label={p.title}
-                onClick={() => handleCardClick(idx)}
+                onClick={() => handleCardClick(idx, p.title)}
+                onMouseEnter={() => (hoveredRef.current = idx)}
+                onMouseLeave={() => (hoveredRef.current = null)}
+                style={{ cursor: 'pointer' }}
               >
                 <div className="products-slide-bg" style={{ backgroundImage: `url(${p.image})` }} role="img" aria-label={p.title} />
                 <div className="products-slide-overlay">
@@ -203,7 +234,7 @@ export default function Products({ handleOpenModal }) {
               key={i}
               className={`dot ${activeIndex === i ? 'active' : ''}`}
               aria-label={`Go to ${i + 1}`}
-              onClick={() => handleCardClick(i)}
+              onClick={() => handleCardClick(i)} // No productTitle passed here, so modal won't open
             />
           ))}
         </div>

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation, Outlet } from 'react-router-dom';
 import logoImg from '../assets/image1.png';
+import dicLogo from '../assets/DIC.png';
 import './homePage.css';
 
 export default function Layout() {
@@ -288,7 +289,13 @@ export default function Layout() {
           </div>
 
           <div className="footer-bottom">
-            <p>&copy; {new Date().getFullYear()} Catalyst India Financial Services. All Rights Reserved. Built with Integrity & Trust.</p>
+            <div className="footer-bottom-info">
+              <p>&copy; {new Date().getFullYear()} Catalyst India Financial Services. All Rights Reserved. Built with Integrity & Trust.</p>
+              <div className="footer-powered-by">
+                <span>Powered by</span>
+                <img src={dicLogo} alt="DIC Logo" className="footer-dic-logo" />
+              </div>
+            </div>
 
             <div className="footer-socials">
               <a href="#" className="footer-social-icon" aria-label="Facebook">

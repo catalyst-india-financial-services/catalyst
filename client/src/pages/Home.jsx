@@ -126,7 +126,15 @@ export default function Home({ handleOpenModal: propModal }) {
                   <div className="input-group">
                     <div className="input-label-row">
                       <span className="input-label">Loan Amount</span>
-                      <span className="input-val-box">{formatINR(emiAmount)}</span>
+                      <div className="input-val-box manual-input-box">
+                        <span>₹</span>
+                        <input
+                          type="number"
+                          className="manual-input"
+                          value={emiAmount}
+                          onChange={(e) => setEmiAmount(Number(e.target.value))}
+                        />
+                      </div>
                     </div>
                     <input
                       type="range"
@@ -146,7 +154,15 @@ export default function Home({ handleOpenModal: propModal }) {
                   <div className="input-group">
                     <div className="input-label-row">
                       <span className="input-label">Interest Rate (% p.a.)</span>
-                      <span className="input-val-box">{emiRate}%</span>
+                      <div className="input-val-box manual-input-box">
+                        <input
+                          type="number"
+                          className="manual-input"
+                          value={emiRate}
+                          onChange={(e) => setEmiRate(Number(e.target.value))}
+                        />
+                        <span>%</span>
+                      </div>
                     </div>
                     <input
                       type="range"
@@ -166,7 +182,15 @@ export default function Home({ handleOpenModal: propModal }) {
                   <div className="input-group">
                     <div className="input-label-row">
                       <span className="input-label">Tenure (Years)</span>
-                      <span className="input-val-box">{emiTenure} Years</span>
+                      <div className="input-val-box manual-input-box">
+                        <input
+                          type="number"
+                          className="manual-input"
+                          value={emiTenure}
+                          onChange={(e) => setEmiTenure(Number(e.target.value))}
+                        />
+                        <span>Yrs</span>
+                      </div>
                     </div>
                     <input
                       type="range"
@@ -188,7 +212,7 @@ export default function Home({ handleOpenModal: propModal }) {
 
                   <div className="hero-loan-card__quick-stats">
                     <div className="hero-loan-card__quick-stat">
-                      <span className="hero-loan-card__quick-label">Interest</span>
+                      <span className="hero-loan-card__quick-label">Total Interest</span>
                       <strong>{formatINR(Math.round(totalEmiInterest))}</strong>
                     </div>
                     <div className="hero-loan-card__quick-stat">
@@ -203,8 +227,8 @@ export default function Home({ handleOpenModal: propModal }) {
                       <span className="breakdown-value">{formatINR(principal)}</span>
                     </div>
                     <div className="breakdown-row">
-                      <span className="breakdown-label">Total Interest Payable</span>
-                      <span className="breakdown-value">{formatINR(Math.round(totalEmiInterest))}</span>
+                      <span className="breakdown-label">Monthly EMI</span>
+                      <span className="breakdown-value">{formatINR(Math.round(emi))}</span>
                     </div>
                     <div className="breakdown-row" style={{ fontWeight: 'bold', paddingTop: '12px', borderTop: '1px solid rgba(226, 232, 240, 0.8)' }}>
                       <span className="breakdown-label" style={{ color: 'var(--text-dark)' }}>Total Payment</span>
@@ -248,6 +272,7 @@ export default function Home({ handleOpenModal: propModal }) {
                 <img
                   src={partner.logoUrl}
                   alt={partner.name}
+                  loading="lazy"
                   style={{ width: '100%', height: '100%', objectFit: 'contain', padding: '10px', background: 'white', borderRadius: '8px' }}
                 />
               </div>
