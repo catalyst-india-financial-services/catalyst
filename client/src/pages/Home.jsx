@@ -29,9 +29,19 @@ export default function Home({ handleOpenModal: propModal }) {
   const outlet = useOutletContext();
   const handleOpenModal = propModal || outlet?.handleOpenModal;
 
-  const [emiAmount, setEmiAmount] = useState(5000000);
-  const [emiRate, setEmiRate] = useState(8.5);
-  const [emiTenure, setEmiTenure] = useState(20);
+  const [emiAmount, setEmiAmount] = useState('5000000');
+  const [emiRate, setEmiRate] = useState('8.5');
+  const [emiTenure, setEmiTenure] = useState('20');
+
+  const cleanLeadingZeros = (val) => {
+    if (val === '' || val === null || val === undefined) return '';
+    let str = String(val);
+    if (str === '') return '';
+    if (/^0+$/.test(str)) return '0';
+    str = str.replace(/^0+(?=\.)/, '0');
+    str = str.replace(/^0+(?=[1-9])/, '');
+    return str;
+  };
 
   const formatINR = (val) => {
     return new Intl.NumberFormat('en-IN', {
@@ -41,11 +51,11 @@ export default function Home({ handleOpenModal: propModal }) {
     }).format(val);
   };
 
-  const principal = emiAmount;
-  const monthlyRate = emiRate / 12 / 100;
-  const months = emiTenure * 12;
-  const emi = monthlyRate === 0
-    ? principal / months
+  const principal = Number(emiAmount) || 0;
+  const monthlyRate = (Number(emiRate) || 0) / 12 / 100;
+  const months = (Number(emiTenure) || 0) * 12;
+  const emi = (monthlyRate === 0 || months === 0)
+    ? (months === 0 ? 0 : principal / months)
     : (principal * monthlyRate * Math.pow(1 + monthlyRate, months)) /
     (Math.pow(1 + monthlyRate, months) - 1);
   const totalEmiPayment = emi * months;
@@ -132,7 +142,7 @@ export default function Home({ handleOpenModal: propModal }) {
                           type="number"
                           className="manual-input"
                           value={emiAmount}
-                          onChange={(e) => setEmiAmount(Number(e.target.value))}
+                          onChange={(e) => setEmiAmount(cleanLeadingZeros(e.target.value))}
                         />
                       </div>
                     </div>
@@ -142,8 +152,8 @@ export default function Home({ handleOpenModal: propModal }) {
                       min="100000"
                       max="20000000"
                       step="100000"
-                      value={emiAmount}
-                      onChange={(e) => setEmiAmount(Number(e.target.value))}
+                      value={emiAmount || 0}
+                      onChange={(e) => setEmiAmount(cleanLeadingZeros(e.target.value))}
                     />
                     <div className="slider-limits">
                       <span>₹1 Lakh</span>
@@ -157,9 +167,10 @@ export default function Home({ handleOpenModal: propModal }) {
                       <div className="input-val-box manual-input-box">
                         <input
                           type="number"
+                          step="any"
                           className="manual-input"
                           value={emiRate}
-                          onChange={(e) => setEmiRate(Number(e.target.value))}
+                          onChange={(e) => setEmiRate(cleanLeadingZeros(e.target.value))}
                         />
                         <span>%</span>
                       </div>
@@ -170,8 +181,8 @@ export default function Home({ handleOpenModal: propModal }) {
                       min="5"
                       max="20"
                       step="0.1"
-                      value={emiRate}
-                      onChange={(e) => setEmiRate(Number(e.target.value))}
+                      value={emiRate || 0}
+                      onChange={(e) => setEmiRate(cleanLeadingZeros(e.target.value))}
                     />
                     <div className="slider-limits">
                       <span>5% p.a.</span>
@@ -187,9 +198,9 @@ export default function Home({ handleOpenModal: propModal }) {
                           type="number"
                           className="manual-input"
                           value={emiTenure}
-                          onChange={(e) => setEmiTenure(Number(e.target.value))}
+                          onChange={(e) => setEmiTenure(cleanLeadingZeros(e.target.value))}
                         />
-                        <span>Yrs</span>
+                        <span>{Number(emiTenure) === 1 ? 'Yr' : 'Yrs'}</span>
                       </div>
                     </div>
                     <input
@@ -198,8 +209,8 @@ export default function Home({ handleOpenModal: propModal }) {
                       min="1"
                       max="30"
                       step="1"
-                      value={emiTenure}
-                      onChange={(e) => setEmiTenure(Number(e.target.value))}
+                      value={emiTenure || 0}
+                      onChange={(e) => setEmiTenure(cleanLeadingZeros(e.target.value))}
                     />
                     <div className="slider-limits">
                       <span>1 Year</span>
