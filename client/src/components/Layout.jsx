@@ -101,22 +101,39 @@ export default function Layout() {
     }
 
     try {
-      const formData = new FormData();
-      formData.append('Product', modalProduct);
-      formData.append('Name', modalData.name);
-      formData.append('Phone', modalData.phone);
-      formData.append('Email', modalData.email || '');
-      formData.append('Amount', modalData.amount || '');
-      formData.append('Message', modalData.message || '');
+      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+      const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+      const tableName = import.meta.env.VITE_SUPABASE_TABLE || 'applications';
 
-      const response = await fetch('https://script.google.com/macros/s/AKfycbyvuF4PT6nJDkqqwSL75Oim8jWfEsDg7pUAYYplzHI5nU8sJtYy04ImRDfkwXfsKSH7Aw/exec', {
+      if (!supabaseUrl || !supabaseAnonKey) {
+        console.error('Supabase configuration missing in environment variables.');
+        alert('Configuration error: Supabase URL or Anon Key is missing.');
+        return;
+      }
+
+      const response = await fetch(`${supabaseUrl}/rest/v1/${tableName}`, {
         method: 'POST',
-        body: formData,
+        headers: {
+          'apikey': supabaseAnonKey,
+          'Authorization': `Bearer ${supabaseAnonKey}`,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify({
+          product: modalProduct,
+          name: modalData.name,
+          phone: modalData.phone,
+          email: modalData.email || null,
+          amount: modalData.amount || null,
+          message: modalData.message || null
+        })
       });
 
       if (response.ok) {
         setModalFormSubmitted(true);
       } else {
+        const errorText = await response.text();
+        console.error('Supabase response error:', errorText);
         alert('Failed to submit application. Please try again.');
       }
     } catch (error) {
