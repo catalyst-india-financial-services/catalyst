@@ -125,7 +125,8 @@ export default function Layout() {
           phone: modalData.phone,
           email: modalData.email || null,
           amount: modalData.amount || null,
-          message: modalData.message || null
+          message: modalData.message || null,
+          created_at: new Date().toISOString()
         })
       });
 
@@ -448,17 +449,6 @@ export default function Layout() {
                         value={modalData.amount}
                         onChange={(e) => setModalData({ ...modalData, amount: e.target.value })}
                       />
-                    </div>
-
-                    <div className="form-group form-group-full">
-                      <label htmlFor="m-message">Additional Notes (Optional)</label>
-                      <textarea
-                        id="m-message"
-                        className="form-control"
-                        placeholder="Describe your requirements briefly"
-                        value={modalData.message}
-                        onChange={(e) => setModalData({ ...modalData, message: e.target.value })}
-                      ></textarea>
                     </div>
                   </div>
 
